@@ -1,6 +1,8 @@
-# GharProof
+# Pakka
 
 **One walk is the proof.** Sixty seconds of walking through a rented room produces a signed, timestamped, itemised record of its condition — so a deposit dispute is settled by looking at a photo instead of arguing about a memory.
+
+*Pakka* is the word every deposit dispute in India ends on, and in property law it is the word for permanent, masonry construction as against *kachha*. The app certifies what is pakka and what is not.
 
 | | |
 |---|---|
@@ -55,7 +57,7 @@ Months later, hold the phone over the original record. It aligns to the old fram
 
 Hash and timestamp on both sides; both parties sign the same document.
 
-PunchWalk detects a punch. GharProof adjudicates a deposit.
+PunchWalk detects a punch. Pakka adjudicates a deposit.
 
 ---
 
@@ -84,7 +86,7 @@ Two deliberate constraints:
 
 [PunchWalk](https://github.com/lucianobogo/punchwalk) (MIT, first place, Meta's global AI developer hackathon) proved the pattern this project borrows from: narrate *what*, point *where*, and refuse to publish until the evidence agrees.
 
-It is also a different product — a 4.8-minute cloud batch driven from smart glasses through a laptop, in US construction vocabulary. GharProof is a clean-room build: no forked code, no reused pipeline, no shared dataset. Full breakdown in [docs/prior-art-punchwalk.md](docs/prior-art-punchwalk.md).
+It is also a different product — a 4.8-minute cloud batch driven from smart glasses through a laptop, in US construction vocabulary. Pakka is a clean-room build: no forked code, no reused pipeline, no shared dataset. Full breakdown in [docs/prior-art-punchwalk.md](docs/prior-art-punchwalk.md).
 
 ---
 

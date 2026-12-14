@@ -1,4 +1,4 @@
-# Prior art: PunchWalk, and what GharProof does differently
+# Prior art: PunchWalk, and what Pakka does differently
 
 PunchWalk won first place in Meta's global AI developer hackathon (~5,400 projects, Nov 2026). It is MIT-licensed and public: [lucianobogo/punchwalk](https://github.com/lucianobogo/punchwalk). This document states exactly what we take from it, what we deliberately do not, and why the result is a different product rather than a port.
 
@@ -35,7 +35,7 @@ These are the shape of the problem. They are not the implementation.
 
 ## What we deliberately do not take
 
-| PunchWalk | GharProof | Why |
+| PunchWalk | Pakka | Why |
 |---|---|---|
 | Cloud batch, hosted inference | On-device, LiteRT + MediaPipe | The tenant is in a PG basement with no signal. A cloud pipeline cannot run there, at any price. |
 | ~4.8 minutes per inspection | Target under 2 seconds, point to record | Latency is the product. A five-minute wait turns evidence capture into a chore people skip. |
@@ -47,7 +47,7 @@ These are the shape of the problem. They are not the implementation.
 
 ## What we add that PunchWalk does not have
 
-**The re-walk as a product surface, with adjudication.** PunchWalk treats a second inspection as QA on its own output. GharProof treats it as the reason the product exists: hold the phone over the original record, align, segment the change, and return one of three verdicts per item — *fixed*, *still visible*, *can't tell* — with both parties signing the same hashed document. That is the deposit conversation, not an inspection report.
+**The re-walk as a product surface, with adjudication.** PunchWalk treats a second inspection as QA on its own output. Pakka treats it as the reason the product exists: hold the phone over the original record, align, segment the change, and return one of three verdicts per item — *fixed*, *still visible*, *can't tell* — with both parties signing the same hashed document. That is the deposit conversation, not an inspection report.
 
 **Plan-versus-built.** The same evidence engine pointed at the other side of the handover: the plan, the contractor's scope, the checklist.
 
@@ -62,4 +62,4 @@ These are the shape of the problem. They are not the implementation.
 
 ## Why this is a defensible product and not a fork
 
-PunchWalk sells inspections to construction firms that already have a project manager, a Slack workspace and a budget per site. GharProof sells the settlement of a deposit to people who have none of those things: a tenant, a PG operator, a landlord. Different user, different device, different latency class, different legal artifact, different payer. The shared inheritance is an interface idea — narrate and point — which is not proprietary to anyone.
+PunchWalk sells inspections to construction firms that already have a project manager, a Slack workspace and a budget per site. Pakka sells the settlement of a deposit to people who have none of those things: a tenant, a PG operator, a landlord. Different user, different device, different latency class, different legal artifact, different payer. The shared inheritance is an interface idea — narrate and point — which is not proprietary to anyone.
