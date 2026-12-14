@@ -1,8 +1,8 @@
-# Exhibit
+# Provenance
 
 **One walk is the proof.** Sixty seconds of walking through a rented room produces a signed, timestamped, itemised record of its condition — so a deposit dispute is settled by looking at a photo instead of arguing about a memory.
 
-*Exhibit* is the word a dispute actually runs on: the thing you tender to prove what happened. A rented room has never had one. That is the whole product.
+*Provenance* is the documented history of an object: where it came from, what happened to it, and what proves it. Every painting, every antique, every second-hand car has one. No rented room in India ever has.
 
 | | |
 |---|---|
@@ -27,7 +27,7 @@ Apps exist that make you fill a room-by-room checklist and photograph every item
 
 ## What it does
 
-One engine — **detect → outline → pin → card → verify** — exposed as four capabilities. All of it runs on the phone.
+One engine — **detect → outline → pin → card → verify** — exposed as five capabilities. All of it runs on the phone.
 
 ### 1. Walk-and-file
 
@@ -55,9 +55,22 @@ Months later, hold the phone over the original record. It aligns to the old fram
 | **Still visible** | The defect is where it was — including the case where someone *said* it was fixed |
 | **Can't tell** | Not enough evidence to judge. A first-class answer, never a default |
 
-Hash and timestamp on both sides; both parties sign the same document.
+Hash and timestamp on both sides. A QR carries the record to the other phone, so both parties sign at the door in twenty seconds.
 
-An inspection tool describes a defect. Exhibit adjudicates a deposit.
+### 5. The deduction audit
+
+The dispute was never about the photographs. It is about the money, and the money arrives as a single line.
+
+Enter the deductions the way a landlord actually states them — *"₹18,000 painting, ₹5,000 cleaning."* Every rupee is then matched against the recorded items.
+
+| Deduction | Recorded evidence | Result |
+|---|---|---|
+| ₹18,000 painting | two walls with recorded marks | supported, with frames |
+| ₹5,000 cleaning | no recorded item, no move-out frame | **unsupported** |
+
+Unsupported is a finding, not an accusation: it means nobody produced evidence for that line, and the page says so by name. The output is one page where every rupee sits against a photograph and both parties have countersigned. That is the difference between a report and a settlement.
+
+An inspection tool describes a defect. Provenance settles the deposit.
 
 ---
 
@@ -84,9 +97,9 @@ Two deliberate constraints:
 
 ## Built from scratch, inside the window
 
-Exhibit is written from nothing between Dec 16 and Dec 20, on the device. No existing product, codebase, pipeline configuration, prompt set or dataset is carried into it, and none is vendored into this repository.
+Provenance is written from nothing between Dec 16 and Dec 20, on the device. No existing product, codebase, pipeline configuration, prompt set or dataset is carried into it, and none is vendored into this repository.
 
-The two gestures it fuses — naming a fault out loud, and indicating it by pointing — are ordinary interaction patterns, not anyone's property. What is specific to Exhibit is what they produce together: an item that cannot be filed until the evidence agrees with it, and a verdict that a deposit dispute can actually be settled against.
+The two gestures it fuses — naming a fault out loud, and indicating it by pointing — are ordinary interaction patterns, not anyone's property. What is specific to Provenance is what they produce together: an item that cannot be filed until the evidence agrees with it, and a verdict that a deposit dispute can actually be settled against.
 
 That distinction matters more than novelty for its own sake. Most capture tools stop at "here is a photo of a crack." The crack was never the problem; the argument about who put it there is.
 
