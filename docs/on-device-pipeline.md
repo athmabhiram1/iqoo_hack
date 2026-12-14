@@ -6,20 +6,22 @@ Everything in this document runs on the phone. No stage requires a network call,
 
 | # | Stage | Input | Output | Runtime | Published budget | Fallback if it does not hold |
 |---|---|---|---|---|---|---|
-| 1 | Detect + segment defect | camera frame | mask + class + confidence | YOLOv8-seg, w8a16, Hexagon NPU via QNN delegate | det 1.2–1.8 ms, seg 10–16 ms | MediaPipe Interactive Segmenter (Apache-2.0) on GPU |
-| 2 | Fingertip anchor | camera frame | fingertip coordinates | MediaPipe Hands, 21 landmarks, GPU delegate | ~30 fps | tap-to-point with the same downstream path |
-| 3 | Point → mask | point prompt + frame | snapped mask | EdgeTAM-class promptable segmentation | real-time class | YOLO-seg candidate whose mask contains the fingertip |
-| 4 | Voice → structured card | spoken note + mask + class | what / where / severity | Gemma 3n E2B, int4, LiteRT + QNN delegate | sub-second per card | templated card from class + severity heuristic |
-| 5 | Speech to text | microphone | transcript | on-device STT, Hindi / Hinglish / English | streaming | keyword spotting for the 40 common defect nouns |
-| 6 | Pin to record | mask + room context | `room → spot → frame` | deterministic, on CPU | <10 ms | manual room tag per card |
-| 7 | Re-walk alignment | old frame + live frame | alignment + change mask | feature match + EdgeTAM temporal masks | real-time class | side-by-side compare, human verdict |
-| 8 | Hash + sign | final record | dual-signed artifact | local manifest hashing, device key | <100 ms | manifest hash only, signature at sync |
+| 1 | Fingertip anchor | camera frame | fingertip coordinates | MediaPipe Hand Landmarker, 21 landmarks, GPU delegate | 12–17 ms per frame (Pixel 6) | tap-to-point with the same downstream path |
+| 2 | Point → mask | point prompt + frame | snapped mask | MediaPipe Interactive Segmenter, MagicTouch int8, 768×768, CPU | ~208 ms (Pixel 10) | tap-to-box, hand-drawn rectangle |
+| 3 | Speech to text | microphone | transcript with per-word times | sherpa-onnx, Zipformer / IndicConformer int8, CPU | streaming, under 400 ms behind | keyword spotting for the 40 common defect nouns |
+| 4 | Voice → structured card | spoken note + mask | what / where / severity | Gemma 3n E2B, int4, LiteRT-LM, `ResponseFormat.json(schema)`, GPU then CPU | ~16 tok/s decode; a card of ~80 tokens in a few seconds | templated card from class + severity heuristic |
+| 5 | Pin to record | mask + room context | `room → spot → frame` | deterministic, on CPU | <10 ms | manual room tag per card |
+| 6 | Re-walk alignment | old frame + live frame | alignment + change mask | OpenCV `findTransformECC` translation-first, ghost overlay; ORB + homography if drift | under 2 s per item | side-by-side compare, human verdict |
+| 7 | Hash + sign | final record | dual-signed artifact | local manifest hashing, AndroidKeyStore key | <100 ms | manifest hash only, signature at the counter |
 
 Every stage runs on the phone. Nothing here needs a laptop, a screen recorder or a second device to demonstrate or to measure — the walk and its numbers are captured by the same phone, in the same sixty seconds.
 
-## The 2-second claim, and how it will be measured
+## The latency claims, and how they are measured
 
-Point to record under two seconds, offline. A target until this protocol replaces it with a measured number.
+Two numbers, because they are two different things and conflating them is how demos get caught:
+
+- **the outline lands in roughly 0.2 s** — this is the segmenter's published model-card latency, not a target
+- **the card follows within a few seconds** — this is decode speed at ~16 tokens/s on a 2400-class part
 
 Measurement protocol, fixed now so it cannot be chosen after the fact:
 
@@ -34,18 +36,18 @@ Measurement protocol, fixed now so it cannot be chosen after the fact:
 
 | Component | Approximate on-disk | Note |
 |---|---|---|
-| Gemma 3n E2B, int4 (`.task`) | ~4.4 GB | The E2B variant is built around a smaller active parameter set at runtime; measured RSS wins over any assumption here. |
-| YOLOv8-seg, w8a16 | tens of MB | Quantised, NPU-ready |
-| MediaPipe Hands | tens of MB | Ships in the app bundle |
-| EdgeTAM-class | tens of MB | Kept optional so it can be dropped if the Android port stalls |
+| Gemma 3n E2B, int4 (`.litertlm`) | ~3.7 GB (3,655,827,456 B) | Quantised checkpoint, 8 GB device-memory floor; bundled at build time, never a first-run download |
+| MediaPipe tasks (landmarks + segmenter) | tens of MB | Ships in the app bundle |
+| sherpa-onnx recogniser + Hindi model | ~190 MB int8 | Ships in the app bundle |
+| MobileSAM | tens of MB | Optional automatic-mask fallback; not the primary path |
 
 12–16 GB LPDDR5X gives headroom, but headroom is not a plan: the language model is loaded on demand and released after the card is written, so a long walk does not accumulate resident memory.
 
 ## Thermal and battery plan
 
-A walk is 30–60 seconds, which is short enough to stay inside a burst budget, but "short task, sustained NPU" is exactly the profile that heats a phone. Three commitments:
+A walk is 30–60 seconds, which is short enough to stay inside a burst budget, but "short task, sustained inference" is exactly the profile that heats a phone. Three commitments:
 
-- segmentation runs at the frame rate the display needs, not the frame rate the NPU can hit
+- segmentation runs once per point, not at the frame rate; the hand landmarker runs per frame because it is 12–17 ms
 - the language model runs per card, not per frame
 - every capability has a reduced mode that stays inside budget, chosen by measured temperature, not by feel
 
@@ -53,23 +55,33 @@ These are the numbers the phone is judged on, so they are designed in rather tha
 
 ## Licensing
 
-Ultralytics YOLOv8 is **AGPL-3.0**. That is fine for a hackathon demo and a problem for a commercial product that ships a binary. Decided now, not at the end:
+The rule for this build: **nothing copyleft, and nothing non-commercial, inside the APK.** Handing an APK to a judge is conveying a binary, and that is the moment licences become real.
 
-- prototype with YOLOv8-seg for speed of iteration
-- keep the segmentation call behind one interface so the model behind it can be swapped
-- production candidate: MediaPipe Interactive Segmenter (Apache-2.0), SegFormer (Apache-2.0) or MobileSAM (Apache-2.0)
+- MediaPipe tasks — Apache-2.0. Shipped.
+- LiteRT / LiteRT-LM — Apache-2.0. Shipped.
+- Gemma 3n E2B weights — Gemma Terms of Use, not Apache-2.0. Bundled and attributed under those terms; the weights are not redistributed further.
+- sherpa-onnx and the recogniser models — Apache-2.0 / MIT. Shipped.
+- OpenCV for Android 4.12 — Apache-2.0 from 4.5.0 onward. Shipped.
+- ZXing, AndroidX, CameraX — Apache-2.0. Shipped.
 
-Nothing else in the pipeline is copyleft.
+Considered and rejected:
+
+- Ultralytics YOLOv8 / YOLO11-seg — AGPL-3.0 for code, weights and trained derivatives; not shippable as a closed binary
+- FastSAM — Apache file, but its runtime depends on Ultralytics, so the obligation travels with it
+- SegFormer (NVlabs) — NVIDIA Source Code License, non-commercial
+- iText — AGPL-3.0 or a paid licence; the framework's own `PdfDocument` covers what we need
+- MobileSAM — Apache-2.0 and the only permissive automatic-mask fallback, so it stays as the backstop behind the same interface
 
 ## Attribution
 
 | Dependency | Licence | Use |
 |---|---|---|
-| MediaPipe (Hands, Interactive Segmenter) | Apache-2.0 | landmarks, segmentation fallback |
+| MediaPipe (Hand Landmarker, Interactive Segmenter) | Apache-2.0 | landmarks, tap-to-mask |
 | LiteRT / LiteRT-LM | Apache-2.0 | on-device model runtime |
 | Gemma 3n E2B | Gemma Terms of Use | voice → structured card |
-| YOLOv8-seg (Ultralytics) | AGPL-3.0 | prototype segmentation only |
-| EdgeTAM | per upstream repository | promptable / temporal masks |
+| sherpa-onnx | Apache-2.0 | speech to text with word times |
+| OpenCV for Android | Apache-2.0 | re-walk alignment |
+| ZXing | Apache-2.0 | QR countersign |
 | CameraX | Apache-2.0 | capture |
 
-No third-party code is vendored into this repository.
+No third-party code is vendored into this repository. Every dependency above is a published artefact pulled by name and version, recorded with its licence and primary URL in `THIRD_PARTY.md` once the build starts.

@@ -37,7 +37,7 @@ Speak the fault out loud — Hindi, Hinglish or English — and it becomes a str
 
 ### 2. Point-and-prove
 
-Point the phone at anything. The segmentation mask snaps to the object in under two seconds, in airplane mode, and the card is created on the spot.
+Point the phone at anything. The segmentation mask snaps to the object in about a fifth of a second, in airplane mode, and the card is written on the spot.
 
 This is the demo, and it is the thing a cloud pipeline physically cannot do: a PG basement in Bellandur has no signal, and the tenant is standing in it.
 
@@ -78,15 +78,17 @@ An inspection tool describes a defect. Provenance settles the deposit.
 
 The phone is not a thin client for a server. It is the system.
 
-| Stage | Model | Runtime | Budget |
+| Stage | Model / library | Runtime | Budget |
 |---|---|---|---|
-| Defect detect + segment | YOLOv8-seg, w8a16 | Hexagon NPU (QNN) | det 1.2–1.8 ms; seg 10–16 ms |
-| Fingertip anchor for a point | MediaPipe Hands, 21 landmarks | GPU delegate | ~30 fps |
-| Promptable / temporal masks, re-walk alignment | EdgeTAM-class distilled SAM-2 | NPU | real-time class; YOLO-seg + landmark fallback |
-| Speech → structured card | Gemma 3n E2B, int4 via LiteRT | NPU, QNN delegate | sub-second per card, CPU/GPU fallback |
-| Voice capture, Hindi/Hinglish/English | on-device STT | CPU/NPU | streaming |
+| Tap → mask at the point | MediaPipe Interactive Segmenter (MagicTouch, int8) | CPU | ~200 ms, measured on a Pixel-class phone |
+| Fingertip anchor for a point | MediaPipe Hand Landmarker, 21 landmarks | GPU delegate | 12–17 ms per frame |
+| Re-walk alignment | OpenCV ECC + ghost overlay; ORB / homography if drift | CPU | under 2 s per item |
+| Card writing | Gemma 3n E2B, int4 via LiteRT-LM, JSON-schema constrained | GPU, CPU fallback | ~16 tok/s decode; a card in a few seconds |
+| Voice capture, Hindi/Hinglish/English | sherpa-onnx (Zipformer / IndicConformer) | CPU | per-word start and end, under 400 ms behind |
 
-The consequence is the product: no signal, no laptop, no cloud bill, no four-minute batch job. Target is under two seconds from point to record, measured on the device, with milliseconds-per-stage instrumented so the number is a fact rather than a claim. The demonstration is recorded on the phone itself, in the same walk that produces the numbers — a phone hackathon should not need a laptop to show what the phone can do.
+Both vision models are Apache-2.0 and used exactly as published, so nothing in the shipped APK carries a copyleft obligation, and a stronger segmenter can be swapped in behind the same interface without touching the rest of the pipeline.
+
+The consequence is the product: no signal, no laptop, no cloud bill, no four-minute batch job. The outline lands in about a fifth of a second and the card follows within a few seconds, measured on the device with milliseconds-per-stage instrumented so the numbers are facts rather than claims. The demonstration is recorded on the phone itself, in the same walk that produces the numbers — a phone hackathon should not need a laptop to show what the phone can do.
 
 Two deliberate constraints:
 
@@ -147,9 +149,10 @@ No third-party code is vendored. Where an upstream model or library is used, it 
 
 ## Sources for the numbers in this document
 
-- YOLOv8-seg w8a16 detection latency, Qualcomm's published model-card figures for this SoC class
-- MediaPipe Hands, 21-landmark tracking on GPU delegate, ~30 fps — Google MediaPipe documentation
-- Gemma 3n E2B/E4B int4 via LiteRT / LiteRT-LM, QNN delegate plus CPU/GPU fallback — Google AI Edge documentation
-- EdgeTAM (distilled SAM-2, promptable and temporal), ~16 fps class on mobile NPU, 22× faster than SAM-2 — Meta AI, CVPR 2025
+- MediaPipe Interactive Segmenter (MagicTouch, int8), 768×768, 208 ms CPU / 581 ms GPU on Pixel 10 — Google AI Edge model card
+- MediaPipe Hand Landmarker, 21 landmarks, 17.12 ms CPU / 12.27 ms GPU on Pixel 6 — Google AI Edge model card
+- Gemma 3n E2B int4 via LiteRT-LM, ~3.7 GB, 111 prefill / 16 decode tok/s CPU and 816 / 16 GPU on S24 Ultra; constrained JSON output via `ResponseFormat.json(schema)` — Google AI Edge documentation and Gemma Terms of Use
+- sherpa-onnx, Apache-2.0, per-word start and end timestamps from the bundled offline recogniser — k2-fsa documentation
+- OpenCV for Android 4.12 (Apache-2.0 since 4.5.0), `findTransformECC` and `findHomography` — opencv.org
 
 Anything not on this list is our design target, and is labelled as such.
