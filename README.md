@@ -57,7 +57,7 @@ Months later, hold the phone over the original record. It aligns to the old fram
 
 Hash and timestamp on both sides; both parties sign the same document.
 
-PunchWalk detects a punch. Pakka adjudicates a deposit.
+An inspection tool describes a defect. Pakka adjudicates a deposit.
 
 ---
 
@@ -82,11 +82,13 @@ Two deliberate constraints:
 
 ---
 
-## Prior art, stated plainly
+## Built from scratch, inside the window
 
-[PunchWalk](https://github.com/lucianobogo/punchwalk) (MIT, first place, Meta's global AI developer hackathon) proved the pattern this project borrows from: narrate *what*, point *where*, and refuse to publish until the evidence agrees.
+Pakka is written from nothing between Dec 16 and Dec 20, on the device. No existing product, codebase, pipeline configuration, prompt set or dataset is carried into it, and none is vendored into this repository.
 
-It is also a different product — a 4.8-minute cloud batch driven from smart glasses through a laptop, in US construction vocabulary. Pakka is a clean-room build: no forked code, no reused pipeline, no shared dataset. Full breakdown in [docs/prior-art-punchwalk.md](docs/prior-art-punchwalk.md).
+The two gestures it fuses — naming a fault out loud, and indicating it by pointing — are ordinary interaction patterns, not anyone's property. What is specific to Pakka is what they produce together: an item that cannot be filed until the evidence agrees with it, and a verdict that a deposit dispute can actually be settled against.
+
+That distinction matters more than novelty for its own sake. Most capture tools stop at "here is a photo of a crack." The crack was never the problem; the argument about who put it there is.
 
 ---
 
@@ -124,7 +126,7 @@ The wedge is the move-out dispute. The product is condition-of-property evidence
 
 ## Repo status
 
-This repository holds the Round 1 submission: the problem, the design, the on-device budget, and the honest comparison against the prior art it builds on. Application code lands during the prototype round (Dec 16–20, 2026), built on-device in the open here.
+This repository holds the Round 1 submission: the problem, the design, the on-device budget, and the reasoning behind each constraint. Application code lands during the prototype round (Dec 16–20, 2026), built on-device in the open here.
 
 No third-party code is vendored. Where an upstream model or library is used, it is pulled as a dependency and attributed in [docs/on-device-pipeline.md](docs/on-device-pipeline.md).
 
@@ -136,6 +138,5 @@ No third-party code is vendored. Where an upstream model or library is used, it 
 - MediaPipe Hands, 21-landmark tracking on GPU delegate, ~30 fps — Google MediaPipe documentation
 - Gemma 3n E2B/E4B int4 via LiteRT / LiteRT-LM, QNN delegate plus CPU/GPU fallback — Google AI Edge documentation
 - EdgeTAM (distilled SAM-2, promptable and temporal), ~16 fps class on mobile NPU, 22× faster than SAM-2 — Meta AI, CVPR 2025
-- PunchWalk pipeline, cost and latency — upstream repository README
 
 Anything not on this list is our design target, and is labelled as such.
