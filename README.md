@@ -74,6 +74,97 @@ An inspection tool describes a defect. Provenance settles the deposit.
 
 ---
 
+## How it works, end to end
+
+Three diagrams, in the order a dispute happens.
+
+1. **One walk becomes one signed record** — what the phone does in the first sixty seconds.
+2. **What a sealed record is used for** — the three things that can happen months later.
+3. **The demo, actor by actor** — what a judge sees if they watch two people do this in a room.
+
+Nothing in any of them leaves the phone, except the twenty seconds where the second phone signs.
+
+### 1. One walk becomes one signed record
+
+```mermaid
+flowchart TD
+    A["TENANT WALKS THE ROOM<br/>30-60 seconds, one take, no checklist"] --> B["CameraX captures 1080p30<br/>90-frame ring buffer written to disk"]
+    B --> C{"What arrives at this frame?"}
+    C -->|"a finger on the glass"| D["Hand Landmarker<br/>fingertip = the point, 12-17 ms"]
+    C -->|"a voice note"| E["sherpa-onnx speech<br/>Hindi / Hinglish / English, per-word start and end"]
+    C -->|"nothing - a passive pass"| F["Automatic detection<br/>no user action at all"]
+    D --> G["Interactive Segmenter<br/>mask at the point, ~200 ms on CPU"]
+    F --> G
+    G --> H{"Does the mask agree with<br/>the spoken words and the frame?"}
+    E --> H
+    H -->|"no evidence fit"| I["filed as needs_check<br/>with the reason attached"]
+    H -->|"agrees"| J["CARD<br/>what, where, severity, photo, timestamp<br/>every number tagged measured or estimated"]
+    I --> K["Pinned to room to spot to frame"]
+    J --> K
+    K --> L{"Walk finished?"}
+    L -->|"no"| A
+    L -->|"yes"| M["SEAL<br/>SHA-256 per item, one record root, UTC timestamp"]
+    M --> N["QR pairs the second phone<br/>both parties sign on-device in about 20 s"]
+    N --> O(["SIGNED BASELINE RECORD<br/>identical on both phones, verifiable offline"])
+```
+
+**What to notice.** There is one decision in the whole pipeline that matters: the diamond at *does the mask agree*. A defect spoken aloud but never indicated, or pointed at but never named, does not get filed as fact — it is filed as `needs_check`, with the reason kept. That is the difference between a record and a photo album: **no item is created until the evidence agrees with itself.**
+
+The second thing to notice is that the walk repeats on its own. The tenant does not stop walking, does not open a form, does not fill anything in.
+
+### 2. What a sealed record is used for
+
+```mermaid
+flowchart LR
+    O(["SIGNED BASELINE"]) --> P["4 · The re-walk<br/>months later"]
+    O --> Q["3 · Plan versus built<br/>during the job"]
+    O --> R["5 · The deduction audit<br/>at the final bill"]
+    P --> P1["Hold the phone over the old frame<br/>ghost overlay + ECC alignment, under 2 s"]
+    P1 --> P2["One verdict per item"]
+    P2 --> P2a["repaired<br/>before/after pair plus a human tap"]
+    P2 --> P2b["still_there<br/>including a claimed fix that is plainly visible"]
+    P2 --> P2c["inconclusive<br/>requires a reason: lighting, angle, object gone"]
+    Q --> Q1["Upload plan, checklist or contractor scope"]
+    Q1 --> Q2["Walk the site"]
+    Q2 --> Q3["exists / missing / does not match the drawing"]
+    R --> R1["Deductions entered as stated<br/>18,000 painting, 5,000 cleaning"]
+    R1 --> R2["Every rupee matched to a recorded item"]
+    R2 --> R3["supported, or unsupported by name<br/>a finding, not an accusation"]
+    P2a --> S["SETTLEMENT PAGE<br/>every line against a photograph"]
+    P2b --> S
+    P2c --> S
+    Q3 --> S
+    R3 --> S
+    S --> T(["Both parties countersign<br/>one page, one hash, at the door"])
+```
+
+**What to notice.** All three loops end in the same place. The re-walk can say *can't tell* and still be useful, because in a deposit dispute an honest "I cannot judge this" costs one line of money, while a confident wrong verdict costs the whole record's credibility. The system is never allowed to infer `repaired` from the absence of a mask — a cracked tile that the camera missed is not a fixed tile.
+
+### 3. The demo, actor by actor
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor T as Tenant phone
+    participant V as On-device pipeline
+    actor L as Landlord phone
+    T->>V: walks past a damp patch, points, says "yeh, window ke left"
+    V->>V: fingertip landmark, then mask at the point (~0.2 s)
+    V->>T: outline drawn in the viewfinder, card written in a few seconds
+    T->>V: airplane mode ON
+    V-->>T: every step above still runs - the path makes no network call
+    T->>V: Seal the walk
+    V->>V: SHA-256 per item, one record root, UTC timestamp
+    T->>L: QR on screen
+    L->>T: scans it, joins the phone's local link - no account, no install, no internet
+    L->>T: countersigns at the door (~20 s)
+    Note over T,L: both phones now hold one identical, verifiable record
+```
+
+**What to notice.** The airplane-mode line is the product argument in one row. And the last two actors are two phones with no server between them: the dispute is between two people who both need the same document, so the document is made and signed on the devices they already own.
+
+---
+
 ## Why it has to be on the phone
 
 The phone is not a thin client for a server. It is the system.
