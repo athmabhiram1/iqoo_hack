@@ -1,0 +1,139 @@
+# GharProof
+
+**One walk is the proof.** Sixty seconds of walking through a rented room produces a signed, timestamped, itemised record of its condition — so a deposit dispute is settled by looking at a photo instead of arguing about a memory.
+
+| | |
+|---|---|
+| Event | iQOO Builders Cup — India Edition, Round 1 |
+| Track | Open Innovation |
+| Team | Baton — Athmabhiram S J |
+| Stage | Idea submission. Prototype build: Dec 16–20, 2026; Grand Finale Dec 26–27, Bengaluru. |
+
+---
+
+## The problem
+
+India's rental market runs on deposits of two to ten months' rent, and the handover is verbal.
+
+A tenant moves into a PG in Koramangala, sees the cracked tile and the damp patch on day one, and says nothing — because the landlord's answer to everything is "that was already there," and the tenant's counter-evidence is a ten-minute phone video that nobody, including the tenant, will ever scrub through. Ten months later the deductions arrive as a single number: painting, cleaning, "damages." No item, no photo, no date. The tenant cannot contest a claim that was never itemised; the landlord cannot defend a claim that was never recorded. Both sides lose to the same missing artifact.
+
+One level up, the same gap: a homeowner handing a flat to an interior contractor has a plan on paper and a site in reality, and no cheap way to prove where the two diverge before the final bill.
+
+The market has apps for finding a flat, paying rent and signing a lease. Nothing records the condition of the thing being leased in a form a dispute can actually use.
+
+---
+
+## What it does
+
+One engine — **detect → outline → pin → card → verify** — exposed as four capabilities. All of it runs on the phone.
+
+### 1. Walk-and-file
+
+A 30–60 second walkthrough. Every imperfection is detected and segmented on-device, outlined in the viewfinder, and pinned to `room → spot → frame` as the tenant walks. There is nothing left to scrub, because the indexing happens during the walk rather than after it.
+
+Speak the fault out loud — Hindi, Hinglish or English — and it becomes a structured card: what, where, severity, photo, timestamp.
+
+### 2. Point-and-prove
+
+Point the phone at anything. The segmentation mask snaps to the object in under two seconds, in airplane mode, and the card is created on the spot.
+
+This is the demo, and it is the thing a cloud pipeline physically cannot do: a PG basement in Bellandur has no signal, and the tenant is standing in it.
+
+### 3. Plan-versus-built
+
+Upload the plan, the checklist, or the contractor's scope. Walk the site. The phone marks what exists, what is missing, and what does not match the drawing — the same evidence engine, pointed at a different document.
+
+### 4. The re-walk
+
+Months later, hold the phone over the original record. It aligns to the old frame, segments the difference, and asks one question per item:
+
+| Verdict | Meaning |
+|---|---|
+| **Fixed** | The original defect is gone, and the frame confirms it |
+| **Still visible** | The defect is where it was — including the case where someone *said* it was fixed |
+| **Can't tell** | Not enough evidence to judge. A first-class answer, never a default |
+
+Hash and timestamp on both sides; both parties sign the same document.
+
+PunchWalk detects a punch. GharProof adjudicates a deposit.
+
+---
+
+## Why it has to be on the phone
+
+The phone is not a thin client for a server. It is the system.
+
+| Stage | Model | Runtime | Budget |
+|---|---|---|---|
+| Defect detect + segment | YOLOv8-seg, w8a16 | Hexagon NPU (QNN) | det 1.2–1.8 ms; seg 10–16 ms |
+| Fingertip anchor for a point | MediaPipe Hands, 21 landmarks | GPU delegate | ~30 fps |
+| Promptable / temporal masks, re-walk alignment | EdgeTAM-class distilled SAM-2 | NPU | real-time class; YOLO-seg + landmark fallback |
+| Speech → structured card | Gemma 3n E2B, int4 via LiteRT | NPU, QNN delegate | sub-second per card, CPU/GPU fallback |
+| Voice capture, Hindi/Hinglish/English | on-device STT | CPU/NPU | streaming |
+
+The consequence is the product: no signal, no laptop, no cloud bill, no four-minute batch job. Target is under two seconds from point to record, measured on the device, with milliseconds-per-stage instrumented so the number is a fact rather than a claim.
+
+Two deliberate constraints:
+
+- **No leaked TOPS figures.** We quote published per-model latencies for this SoC class, not marketing numbers. See [docs/on-device-pipeline.md](docs/on-device-pipeline.md) for sources and fallbacks.
+- **Evidence-gated output.** The system never infers "fixed" from the absence of a mask. Refusing to judge is a supported outcome, because a wrong verdict in a deposit dispute is worse than no verdict.
+
+---
+
+## Prior art, stated plainly
+
+[PunchWalk](https://github.com/lucianobogo/punchwalk) (MIT, first place, Meta's global AI developer hackathon) proved the pattern this project borrows from: narrate *what*, point *where*, and refuse to publish until the evidence agrees.
+
+It is also a different product — a 4.8-minute cloud batch driven from smart glasses through a laptop, in US construction vocabulary. GharProof is a clean-room build: no forked code, no reused pipeline, no shared dataset. Full breakdown in [docs/prior-art-punchwalk.md](docs/prior-art-punchwalk.md).
+
+---
+
+## Feasibility — 2–3 people, five days
+
+One engine, four surfaces, one shared data model: `room → spot → frame → card → verdict`.
+
+| Day | Focus | Ships with |
+|---|---|---|
+| 1 | Camera pipeline, viewfinder overlay, segmentation | Static-image fallback |
+| 2 | Walk-and-file: detections pinned to room/frame, cards | Manual pin fallback |
+| 3 | Point-and-prove under 2 s, offline | Image-prompt segmentation fallback |
+| 4 | Voice → structured card, re-walk alignment | Text-entry fallback |
+| 5 | Plan-versus-built, demo run, measured numbers | Cut to three capabilities |
+
+Every stage carries a fallback chosen in advance, so a stalled model port degrades the demo instead of killing it. Stack: Kotlin, CameraX, MediaPipe, LiteRT — native, on a physical device from day one, no emulator.
+
+---
+
+## Impact, and who pays
+
+Deposits are the single largest uninsured cash transfer most Indian renters make. A signed, itemised condition record turns the negotiation from accusation into comparison, without asking either party to trust a platform, a landlord or a startup — only a hash and a photo.
+
+The payer is whoever owns the property and the paperwork:
+
+- **PG operators and property managers** recording room condition between tenants
+- **Contractors** issuing handover proof as a differentiator on a final bill
+- **Landlords** who would rather settle a deposit in a minute than argue about it for a month
+
+Tenants use it free — they are the distribution, and the record is worthless unless both sides hold it. No marketplace to bootstrap, no inventory, no two-sided cold start: one walk produces the artifact on first use.
+
+The wedge is the move-out dispute. The product is condition-of-property evidence.
+
+---
+
+## Repo status
+
+This repository holds the Round 1 submission: the problem, the design, the on-device budget, and the honest comparison against the prior art it builds on. Application code lands during the prototype round (Dec 16–20, 2026), built on-device in the open here.
+
+No third-party code is vendored. Where an upstream model or library is used, it is pulled as a dependency and attributed in [docs/on-device-pipeline.md](docs/on-device-pipeline.md).
+
+---
+
+## Sources for the numbers in this document
+
+- YOLOv8-seg w8a16 detection latency, Qualcomm's published model-card figures for this SoC class
+- MediaPipe Hands, 21-landmark tracking on GPU delegate, ~30 fps — Google MediaPipe documentation
+- Gemma 3n E2B/E4B int4 via LiteRT / LiteRT-LM, QNN delegate plus CPU/GPU fallback — Google AI Edge documentation
+- EdgeTAM (distilled SAM-2, promptable and temporal), ~16 fps class on mobile NPU, 22× faster than SAM-2 — Meta AI, CVPR 2025
+- PunchWalk pipeline, cost and latency — upstream repository README
+
+Anything not on this list is our design target, and is labelled as such.

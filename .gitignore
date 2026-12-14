@@ -1,0 +1,30 @@
+# Private working notes — not part of the public submission
+form-paste.md
+submission.md
+
+# Android / Gradle
+*.iml
+.gradle/
+local.properties
+.idea/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Model artifacts (downloaded, never committed)
+*.task
+*.tflite
+*.onnx
+*.pt
+models/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
