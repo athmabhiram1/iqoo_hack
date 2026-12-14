@@ -21,7 +21,7 @@ A tenant moves into a PG in Koramangala, sees the cracked tile and the damp patc
 
 One level up, the same gap: a homeowner handing a flat to an interior contractor has a plan on paper and a site in reality, and no cheap way to prove where the two diverge before the final bill.
 
-Apps exist that make you fill a room-by-room checklist and photograph every item. That is exactly why the record still doesn't exist: nobody completes a checklist at 11 pm on moving day, and a report you didn't finish is worth nothing in a dispute. A product that needs discipline on the worst day of the month does not get used.
+Apps exist that make you fill a room-by-room checklist and photograph every item. That is what still goes wrong: nobody completes a checklist at 11 pm on moving day, and a report you didn't finish is worth nothing in a dispute. A product that needs discipline on the worst day of the month does not get used.
 
 ---
 
