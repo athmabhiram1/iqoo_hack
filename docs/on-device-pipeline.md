@@ -2,12 +2,14 @@
 
 Everything in this document runs on the phone. No stage requires a network call, and none is allowed to become one later "for quality" without this table being rewritten.
 
+**Target device: the iQOO 16 issued for the event.** Every budget here comes from a published mobile benchmark, and every one is re-measured on that phone during the build window. Until a stage has a measured number on that device, the figure in this table is a budget, not a result.
+
 ## Stages
 
 | # | Stage | Input | Output | Runtime | Published budget | Fallback if it does not hold |
 |---|---|---|---|---|---|---|
-| 1 | Fingertip anchor | camera frame | fingertip coordinates | MediaPipe Hand Landmarker, 21 landmarks, GPU delegate | 12–17 ms per frame (Pixel 6) | tap-to-point with the same downstream path |
-| 2 | Point → mask | point prompt + frame | snapped mask | MediaPipe Interactive Segmenter, MagicTouch int8, 768×768, CPU | ~208 ms (Pixel 10) | tap-to-box, hand-drawn rectangle |
+| 1 | Fingertip anchor | camera frame | fingertip coordinates | MediaPipe Hand Landmarker, 21 landmarks, GPU delegate | 12–17 ms per frame (published reference hardware) | tap-to-point with the same downstream path |
+| 2 | Point → mask | point prompt + frame | snapped mask | MediaPipe Interactive Segmenter, MagicTouch int8, 768×768, CPU | ~208 ms (published reference hardware) | tap-to-box, hand-drawn rectangle |
 | 3 | Speech to text | microphone | transcript with per-word times | sherpa-onnx, Zipformer / IndicConformer int8, CPU | streaming, under 400 ms behind | keyword spotting for the 40 common defect nouns |
 | 4 | Voice → structured card | spoken note + mask | what / where / severity | Gemma 3n E2B, int4, LiteRT-LM, `ResponseFormat.json(schema)`, GPU then CPU | ~16 tok/s decode; a card of ~80 tokens in a few seconds | templated card from class + severity heuristic |
 | 5 | Pin to record | mask + room context | `room → spot → frame` | deterministic, on CPU | <10 ms | manual room tag per card |
@@ -21,7 +23,7 @@ Every stage runs on the phone. Nothing here needs a laptop, a screen recorder or
 Two numbers, because they are two different things and conflating them is how demos get caught:
 
 - **the outline lands in roughly 0.2 s** — this is the segmenter's published model-card latency, not a target
-- **the card follows within a few seconds** — this is decode speed at ~16 tokens/s on a 2400-class part
+- **the card follows within a few seconds** — this is decode speed at ~16 tokens/s on published reference hardware, to be replaced by the iQOO 16 number
 
 Measurement protocol, fixed now so it cannot be chosen after the fact:
 

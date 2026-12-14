@@ -171,13 +171,15 @@ The phone is not a thin client for a server. It is the system.
 
 | Stage | Model / library | Runtime | Budget |
 |---|---|---|---|
-| Tap → mask at the point | MediaPipe Interactive Segmenter (MagicTouch, int8) | CPU | ~200 ms, measured on a Pixel-class phone |
+| Tap → mask at the point | MediaPipe Interactive Segmenter (MagicTouch, int8) | CPU | ~200 ms on published reference hardware |
 | Fingertip anchor for a point | MediaPipe Hand Landmarker, 21 landmarks | GPU delegate | 12–17 ms per frame |
 | Re-walk alignment | OpenCV ECC + ghost overlay; ORB / homography if drift | CPU | under 2 s per item |
 | Card writing | Gemma 3n E2B, int4 via LiteRT-LM, JSON-schema constrained | GPU, CPU fallback | ~16 tok/s decode; a card in a few seconds |
 | Voice capture, Hindi/Hinglish/English | sherpa-onnx (Zipformer / IndicConformer) | CPU | per-word start and end, under 400 ms behind |
 
 Both vision models are Apache-2.0 and used exactly as published, so nothing in the shipped APK carries a copyleft obligation, and a stronger segmenter can be swapped in behind the same interface without touching the rest of the pipeline.
+
+**Every number in that table is a budget taken from a published mobile benchmark, and every one is re-measured on the iQOO 16 during the build window.** The target device is the phone the competition issues, not a dev phone: the build is done on that device, the measurements are taken on that device, and until a figure has been measured there it stays a budget rather than a result. If the iQOO 16 number differs — better or worse — the number in this file changes, not the wording.
 
 The consequence is the product: no signal, no laptop, no cloud bill, no four-minute batch job. The outline lands in about a fifth of a second and the card follows within a few seconds, measured on the device with milliseconds-per-stage instrumented so the numbers are facts rather than claims. The demonstration is recorded on the phone itself, in the same walk that produces the numbers — a phone hackathon should not need a laptop to show what the phone can do.
 
@@ -240,9 +242,11 @@ No third-party code is vendored. Where an upstream model or library is used, it 
 
 ## Sources for the numbers in this document
 
-- MediaPipe Interactive Segmenter (MagicTouch, int8), 768×768, 208 ms CPU / 581 ms GPU on Pixel 10 — Google AI Edge model card
-- MediaPipe Hand Landmarker, 21 landmarks, 17.12 ms CPU / 12.27 ms GPU on Pixel 6 — Google AI Edge model card
-- Gemma 3n E2B int4 via LiteRT-LM, ~3.7 GB, 111 prefill / 16 decode tok/s CPU and 816 / 16 GPU on S24 Ultra; constrained JSON output via `ResponseFormat.json(schema)` — Google AI Edge documentation and Gemma Terms of Use
+Every figure below is a published benchmark quoted so that the budget has a citable source. None of them was measured on the iQOO 16: that measurement is part of the build, and when it exists it replaces the budget in this file.
+
+- MediaPipe Interactive Segmenter (MagicTouch, int8), 768×768, 208 ms CPU / 581 ms GPU on the reference handset — Google AI Edge model card
+- MediaPipe Hand Landmarker, 21 landmarks, 17.12 ms CPU / 12.27 ms GPU on the reference handset — Google AI Edge model card
+- Gemma 3n E2B int4 via LiteRT-LM, ~3.7 GB, 111 prefill / 16 decode tok/s CPU and 816 / 16 GPU on a flagship reference handset; constrained JSON output via `ResponseFormat.json(schema)` — Google AI Edge documentation and Gemma Terms of Use
 - sherpa-onnx, Apache-2.0, per-word start and end timestamps from the bundled offline recogniser — k2-fsa documentation
 - OpenCV for Android 4.12 (Apache-2.0 since 4.5.0), `findTransformECC` and `findHomography` — opencv.org
 
