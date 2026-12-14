@@ -1,8 +1,8 @@
-# Pakka
+# Exhibit
 
 **One walk is the proof.** Sixty seconds of walking through a rented room produces a signed, timestamped, itemised record of its condition — so a deposit dispute is settled by looking at a photo instead of arguing about a memory.
 
-*Pakka* is the word every deposit dispute in India ends on, and in property law it is the word for permanent, masonry construction as against *kachha*. The app certifies what is pakka and what is not.
+*Exhibit* is the word a dispute actually runs on: the thing you tender to prove what happened. A rented room has never had one. That is the whole product.
 
 | | |
 |---|---|
@@ -21,7 +21,7 @@ A tenant moves into a PG in Koramangala, sees the cracked tile and the damp patc
 
 One level up, the same gap: a homeowner handing a flat to an interior contractor has a plan on paper and a site in reality, and no cheap way to prove where the two diverge before the final bill.
 
-The market has apps for finding a flat, paying rent and signing a lease. Nothing records the condition of the thing being leased in a form a dispute can actually use.
+Apps exist that make you fill a room-by-room checklist and photograph every item. That is exactly why the record still doesn't exist: nobody completes a checklist at 11 pm on moving day, and a report you didn't finish is worth nothing in a dispute. A product that needs discipline on the worst day of the month does not get used.
 
 ---
 
@@ -57,7 +57,7 @@ Months later, hold the phone over the original record. It aligns to the old fram
 
 Hash and timestamp on both sides; both parties sign the same document.
 
-An inspection tool describes a defect. Pakka adjudicates a deposit.
+An inspection tool describes a defect. Exhibit adjudicates a deposit.
 
 ---
 
@@ -73,7 +73,7 @@ The phone is not a thin client for a server. It is the system.
 | Speech → structured card | Gemma 3n E2B, int4 via LiteRT | NPU, QNN delegate | sub-second per card, CPU/GPU fallback |
 | Voice capture, Hindi/Hinglish/English | on-device STT | CPU/NPU | streaming |
 
-The consequence is the product: no signal, no laptop, no cloud bill, no four-minute batch job. Target is under two seconds from point to record, measured on the device, with milliseconds-per-stage instrumented so the number is a fact rather than a claim.
+The consequence is the product: no signal, no laptop, no cloud bill, no four-minute batch job. Target is under two seconds from point to record, measured on the device, with milliseconds-per-stage instrumented so the number is a fact rather than a claim. The demonstration is recorded on the phone itself, in the same walk that produces the numbers — a phone hackathon should not need a laptop to show what the phone can do.
 
 Two deliberate constraints:
 
@@ -84,9 +84,9 @@ Two deliberate constraints:
 
 ## Built from scratch, inside the window
 
-Pakka is written from nothing between Dec 16 and Dec 20, on the device. No existing product, codebase, pipeline configuration, prompt set or dataset is carried into it, and none is vendored into this repository.
+Exhibit is written from nothing between Dec 16 and Dec 20, on the device. No existing product, codebase, pipeline configuration, prompt set or dataset is carried into it, and none is vendored into this repository.
 
-The two gestures it fuses — naming a fault out loud, and indicating it by pointing — are ordinary interaction patterns, not anyone's property. What is specific to Pakka is what they produce together: an item that cannot be filed until the evidence agrees with it, and a verdict that a deposit dispute can actually be settled against.
+The two gestures it fuses — naming a fault out loud, and indicating it by pointing — are ordinary interaction patterns, not anyone's property. What is specific to Exhibit is what they produce together: an item that cannot be filed until the evidence agrees with it, and a verdict that a deposit dispute can actually be settled against.
 
 That distinction matters more than novelty for its own sake. Most capture tools stop at "here is a photo of a crack." The crack was never the problem; the argument about who put it there is.
 
@@ -124,9 +124,9 @@ The wedge is the move-out dispute. The product is condition-of-property evidence
 
 ---
 
-## Repo status
+## Status
 
-This repository holds the Round 1 submission: the problem, the design, the on-device budget, and the reasoning behind each constraint. Application code lands during the prototype round (Dec 16–20, 2026), built on-device in the open here.
+Round 1 is the idea: the problem, the design, the on-device budget, and the reasoning behind each constraint. The app is built on-device, in the open, Dec 16–20, 2026.
 
 No third-party code is vendored. Where an upstream model or library is used, it is pulled as a dependency and attributed in [docs/on-device-pipeline.md](docs/on-device-pipeline.md).
 

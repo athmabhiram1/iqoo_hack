@@ -15,9 +15,11 @@ Everything in this document runs on the phone. No stage requires a network call,
 | 7 | Re-walk alignment | old frame + live frame | alignment + change mask | feature match + EdgeTAM temporal masks | real-time class | side-by-side compare, human verdict |
 | 8 | Hash + sign | final record | dual-signed artifact | local manifest hashing, device key | <100 ms | manifest hash only, signature at sync |
 
+Every stage runs on the phone. Nothing here needs a laptop, a screen recorder or a second device to demonstrate or to measure — the walk and its numbers are captured by the same phone, in the same sixty seconds.
+
 ## The 2-second claim, and how it will be measured
 
-Point to record under two seconds, offline. That is a target until it is a number in this file.
+Point to record under two seconds, offline. A target until this protocol replaces it with a measured number.
 
 Measurement protocol, fixed now so it cannot be chosen after the fact:
 
@@ -26,8 +28,7 @@ Measurement protocol, fixed now so it cannot be chosen after the fact:
 - per-stage milliseconds logged for every trial, so a regression names its stage
 - cold start and warm start measured separately, because the first walk of the day is the one that matters
 - thermal state recorded at trial 1 and trial 30 — a number that only holds while the device is cool is not a number
-
-Until this table has measured values, the README says "target", not "achieved". The moment the numbers exist, they replace the targets here.
+- the trial itself is filmed on the phone, so the number and the footage come from the same run
 
 ## Memory and model footprint
 
@@ -48,11 +49,11 @@ A walk is 30–60 seconds, which is short enough to stay inside a burst budget, 
 - the language model runs per card, not per frame
 - every capability has a reduced mode that stays inside budget, chosen by measured temperature, not by feel
 
-These are the numbers the finale scores, so they are designed in rather than tuned at the end.
+These are the numbers the phone is judged on, so they are designed in rather than tuned at the end.
 
-## Licensing note worth acting on early
+## Licensing
 
-Ultralytics YOLOv8 is **AGPL-3.0**. That is fine for a hackathon demo and a problem for a commercial product that ships a binary. The decision, made now rather than after the finale:
+Ultralytics YOLOv8 is **AGPL-3.0**. That is fine for a hackathon demo and a problem for a commercial product that ships a binary. Decided now, not at the end:
 
 - prototype with YOLOv8-seg for speed of iteration
 - keep the segmentation call behind one interface so the model behind it can be swapped
